@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>JARVIS Dashboard</title>
+    <style>
+        body { background: #0b0e14; color: #00f2ff; font-family: 'Courier New', monospace; margin: 20px; }
+        .container { border: 1px solid #00f2ff; padding: 20px; border-radius: 10px; box-shadow: 0 0 15px #00f2ff55; }
+        h1 { text-shadow: 0 0 10px #00f2ff; }
+        input, textarea { background: #1a1f26; border: 1px solid #00f2ff; color: #fff; padding: 10px; }
+        button { background: #00f2ff; border: none; padding: 10px; cursor: pointer; color: #000; font-weight: bold; }
+        ul { list-style: none; padding: 0; }
+        li { margin: 5px 0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 id="greeting">Welcome back, Sir</h1>
+        <div id="datetime"></div>
+        
+        <h3>To-Do List</h3>
+        <input type="text" id="todoInput" placeholder="New task...">
+        <button onclick="addTodo()">Add</button>
+        <button onclick="clearCompleted()">Clear Completed</button>
+        <ul id="todoList"></ul>
+
+        <h3>Pomodoro Timer</h3>
+        <div id="timer">25:00</div>
+        <button onclick="startTimer()">Start Timer</button>
+
+        <h3>Notes</h3>
+        <textarea id="notes" style="width: 100%; height: 100px;" oninput="saveNotes()"></textarea>
+    </div>
+
+    <script>
+        function updateTime() {
+            document.getElementById('datetime').innerText = new Date().toLocaleString();
+        }
+        setInterval(updateTime, 1000);
+        updateTime();
+
+        let timer;
+        let timeLeft = 25 * 60;
+        function startTimer() {
+            clearInterval(timer);
+            timeLeft = 25 * 60;
+            timer = setInterval(() => {
+                let m = Math.floor(timeLeft / 60);
+                let s = timeLeft % 60;
+                document.getElementById('timer').innerText = `${m}:${s < 10 ? '0' + s : s}`;
+                if (timeLeft-- <= 0) clearInterval(timer);
+            }, 1000);
+        }
+
+        function addTodo() {
+            let input = document.getElementById('todoInput');
+            let ul = document.getElementById('todoList');
+            let li = document.createElement('li');
+            li.innerHTML = `<input type="checkbox" class="todo-item"> ${input.value}`;
+            ul.appendChild(li);
+            input.value = '';
+            localStorage.setItem('todos', ul.innerHTML);
+        }
+
+        function clearCompleted() {
+            let items = document.querySelectorAll('.todo-item');
+            items.forEach(item => { if (item.checked) item.parentElement.remove(); });
+            localStorage.setItem('todos', document.getElementById('todoList').innerHTML);
+        }
+
+        function saveNotes() {
+            localStorage.setItem('notes', document.getElementById('notes').value);
+        }
+
+        window.onload = () => {
+            document.getElementById('todoList').innerHTML = localStorage.getItem('todos') || '';
+            document.getElementById('notes').value = localStorage.getItem('notes') || '';
+        }
+    </script>
+</body>
+</html>
