@@ -37,6 +37,7 @@ async def status(ctx):
             await ctx.send(f"Systems online. Memory: {summary}...")
     else:
         await ctx.send("Systems online. (Note: memory.md not found).")
+        
 
 @bot.command()
 async def todo(ctx):
@@ -45,5 +46,12 @@ async def todo(ctx):
             await ctx.send(f"```\n{f.read()}\n```")
     else:
         await ctx.send("TODO.md not found.")
+
+@bot.command()
+async def request(ctx, *, message: str):
+    """Saves a request for JARVIS to process later."""
+    with open('requests.md', 'a') as f:
+        f.write(f"- {message}\n")
+    await ctx.send("Request logged, Sir. I will process it when I am back on duty.")
 
 bot.run(TOKEN)
