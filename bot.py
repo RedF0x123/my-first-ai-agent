@@ -50,3 +50,26 @@ async def outbox_loop():
             shutil.move(f'outbox/{filename}', f'outbox/sent/{filename}')
 
 bot.run(TOKEN)
+@tasks.loop(seconds=3)
+async def outbox_loop():
+    # Immediate safety check before trying to list the directory
+    if not os.path.exists('outbox'):
+        try:
+            os.makedirs('outbox')
+            os.makedirs('outbox/sent')
+        except:
+            return
+    
+    for filename in os.listdir('outbox'):
+        if filename.endswith(('.md', '.txt')):
+            try:
+                with open(f'outbox/{filename}', 'r') as f:
+                    content = f.read()
+                # Sending content back to your channel
+                # Note: You will need to replace CHANNEL_ID with your actual Discord Channel ID
+                channel = bot.get_channel(1585721515217784983)
+                if channel:
+                    await channel.send(f"Outbox update:\n{content}")
+                shutil.move(f'outbox/{filename}', f'outbox/sent/{filename}')
+            except Exception as e:
+                print(f"Error processing {filename}: {e}")
