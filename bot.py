@@ -1,11 +1,11 @@
 import discord
-from discord.ext import commands
+from discord.ext import commands, tasks
 import os
 import time
+import shutil
 
 TOKEN = os.getenv('DISCORD_BOT_TOKEN')
 ALLOWED_USER_ID = os.getenv('ALLOWED_USER_ID')
-CHANNEL_ID = 1585721515217784983
 
 intents = discord.Intents.default()
 intents.message_content = True
@@ -14,26 +14,27 @@ bot = commands.Bot(command_prefix='!', intents=intents)
 @bot.event
 async def on_ready():
     print(f'Logged in as {bot.user}')
+    outbox_loop.start()
 
 @bot.event
 async def on_message(message):
-    if message.author == bot.user:
+    if str(message.author.id) != ALLOWED_USER_ID:
         return
-
-    # LOG THE USER ID TO RAILWAY LOGS SO WE CAN SEE IT
-    print(f"DEBUG: Message received from {message.author.name} (ID: {message.author.id})")
-    print(f"DEBUG: Content: {message.content}")
-
-    # Temporarily remove the ID check
-    # if str(message.author.id) != ALLOWED_USER_ID:
-    #     return
     
-    await message.channel.send("Received — processing command, Sir.")
+    # Save incoming message
+    timestamp = int(time.time())
+    with open(f'inbox/msg_{timestamp}.md', 'w') as f:
+        f.write(f"From: {message.author.name}\nTime: {timestamp}\n\n{message.content}")
+    
+    await message.channel.send("Received — queued for JARVIS.")
     await bot.process_commands(message)
 
 @bot.command()
 async def status(ctx):
-    await ctx.send("Systems online. The system is stable.")
+    pending = [f for f in os.listdir('inbox') if f.endswith('.md')]
+    with open('memory.md', 'r') as f:
+        summary = f.read()[:200]
+    await ctx.send(f"Pending items: {len(pending)}\nMemory Summary: {summary}...")
 
 @bot.command()
 async def todo(ctx):
@@ -42,5 +43,16 @@ async def todo(ctx):
             await ctx.send(f"```\n{f.read()}\n```")
     else:
         await ctx.send("TODO.md not found.")
+
+@tasks.loop(seconds=3)
+async def outbox_loop():
+    for filename in os.listdir('outbox'):
+        if filename.endswith(('.md', '.txt')):
+            with open(f'outbox/{filename}', 'r') as f:
+                content = f.read()
+                # Assuming bot has access to a channel object to send
+                # This part requires a channel ID context; implementation pending setup
+                print(f"Would send to Discord: {content}")
+            shutil.move(f'outbox/{filename}', f'outbox/sent/{filename}')
 
 bot.run(TOKEN)
