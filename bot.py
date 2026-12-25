@@ -17,18 +17,18 @@ async def on_ready():
 
 @bot.event
 async def on_message(message):
-    # CRITICAL: Prevent the bot from responding to itself
     if message.author == bot.user:
         return
 
-    # Security: Only respond to the authorized user
-    if str(message.author.id) != ALLOWED_USER_ID:
-        return
+    # LOG THE USER ID TO RAILWAY LOGS SO WE CAN SEE IT
+    print(f"DEBUG: Message received from {message.author.name} (ID: {message.author.id})")
+    print(f"DEBUG: Content: {message.content}")
+
+    # Temporarily remove the ID check
+    # if str(message.author.id) != ALLOWED_USER_ID:
+    #     return
     
-    # Optional: Send a confirmation only if it's not a command
-    if not message.content.startswith('!'):
-        await message.channel.send("Received — processing command, Sir.")
-    
+    await message.channel.send("Received — processing command, Sir.")
     await bot.process_commands(message)
 
 @bot.command()
