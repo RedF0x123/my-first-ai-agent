@@ -17,10 +17,18 @@ async def on_ready():
 
 @bot.event
 async def on_message(message):
+    # CRITICAL: Prevent the bot from responding to itself
+    if message.author == bot.user:
+        return
+
+    # Security: Only respond to the authorized user
     if str(message.author.id) != ALLOWED_USER_ID:
         return
     
-    await message.channel.send("Received — processing command, Sir.")
+    # Optional: Send a confirmation only if it's not a command
+    if not message.content.startswith('!'):
+        await message.channel.send("Received — processing command, Sir.")
+    
     await bot.process_commands(message)
 
 @bot.command()
