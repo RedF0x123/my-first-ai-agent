@@ -18,16 +18,22 @@ async def on_ready():
 
 @bot.event
 async def on_message(message):
-    if str(message.author.id) != ALLOWED_USER_ID:
+    # 1. Stop if it's the bot itself
+    if message.author == bot.user:
         return
     
-    # Save incoming message
-    timestamp = int(time.time())
-    with open(f'inbox/msg_{timestamp}.md', 'w') as f:
-        f.write(f"From: {message.author.name}\nTime: {timestamp}\n\n{message.content}")
-    
-    await message.channel.send("Received — queued for JARVIS.")
-    await bot.process_commands(message)
+    # 2. Stop if it's not the authorized user
+    if str(message.author.id) != ALLOWED_USER_ID:
+        return
+
+    # 3. If it's a command, let the bot process it
+    if message.content.startswith('!'):
+        await bot.process_commands(message)
+        return
+
+    # 4. If it's a regular message, send ONLY ONE confirmation
+    # We use a simple check to avoid repetitive triggers
+    await message.channel.send("Received — processing command, Sir.")
 
 @bot.command()
 async def status(ctx):
