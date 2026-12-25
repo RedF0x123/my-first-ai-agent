@@ -18,22 +18,18 @@ async def on_ready():
 
 @bot.event
 async def on_message(message):
-    # 1. Stop if it's the bot itself
+    # Log everything the bot sees so we can inspect it in the logs
+    print(f"DEBUG: I see a message from {message.author.name} (ID: {message.author.id}) in channel {message.channel.id}")
+    print(f"DEBUG: Message content: {message.content}")
+
     if message.author == bot.user:
         return
+
+    # Temporarily bypass the user check to see if it responds to ANYONE
+    # if str(message.author.id) != ALLOWED_USER_ID:
+    #     return
     
-    # 2. Stop if it's not the authorized user
-    if str(message.author.id) != ALLOWED_USER_ID:
-        return
-
-    # 3. If it's a command, let the bot process it
-    if message.content.startswith('!'):
-        await bot.process_commands(message)
-        return
-
-    # 4. If it's a regular message, send ONLY ONE confirmation
-    # We use a simple check to avoid repetitive triggers
-    await message.channel.send("Received — processing command, Sir.")
+    await bot.process_commands(message)
 
 @bot.command()
 async def status(ctx):
