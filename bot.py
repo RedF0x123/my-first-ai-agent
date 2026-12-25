@@ -40,24 +40,36 @@ async def status(ctx):
     pending = [f for f in os.listdir('inbox') if f.endswith('.md')]
     await ctx.send(f"Systems online. Pending items in inbox: {len(pending)}")
 
-@tasks.loop(seconds=3)
+@tasks.loop(seconds=5)
 async def outbox_loop():
-    # Loop safety check
-    if not os.path.exists('outbox'):
-        return
-    
-    for filename in os.listdir('outbox'):
-        if filename.endswith(('.md', '.txt')):
-            try:
-                with open(f'outbox/{filename}', 'r') as f:
+    # Use absolute path to ensure we are always looking in the right place
+    base_path = os.getcwd()
+    outbox_path = os.path.join(base_path, 'outbox')
+    sent_path = os.path.join(base_path, 'outbox/sent')
+
+    # Ensure directories exist
+    if not os.path.exists(outbox_path):
+        try:
+            os.makedirs(outbox_path)
+            os.makedirs(sent_path)
+        except:
+            return
+
+    # Now safely list files
+    try:
+        files = os.listdir(outbox_path)
+        for filename in files:
+            if filename.endswith(('.md', '.txt')):
+                file_path = os.path.join(outbox_path, filename)
+                with open(file_path, 'r') as f:
                     content = f.read()
                 
                 channel = bot.get_channel(CHANNEL_ID)
                 if channel:
                     await channel.send(f"Outbox update:\n{content}")
                 
-                shutil.move(f'outbox/{filename}', f'outbox/sent/{filename}')
-            except Exception as e:
-                print(f"Error processing {filename}: {e}")
+                shutil.move(file_path, os.path.join(sent_path, filename))
+    except Exception as e:
+        print(f"Error in loop: {e}")
 
 bot.run(TOKEN)
