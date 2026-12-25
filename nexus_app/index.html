@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus | Personal Hub</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Nexus</h1>
+            <p id="greeting">Welcome back, Sir.</p>
+        </header>
+
+        <section id="nexus-hub">
+            <div class="card">
+                <h3>Habit Tracker</h3>
+                <input type="text" id="habitInput" placeholder="New habit...">
+                <button onclick="addHabit()">Log Habit</button>
+                <ul id="habitList"></ul>
+            </div>
+
+            <div class="card">
+                <h3>Meal Logger</h3>
+                <input type="text" id="mealInput" placeholder="What did you eat?">
+                <button onclick="addMeal()">Log Meal</button>
+                <ul id="mealList"></ul>
+            </div>
+        </section>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
