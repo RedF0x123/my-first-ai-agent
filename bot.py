@@ -4,6 +4,11 @@ import os
 import time
 import shutil
 
+# Ensure required directories exist
+for folder in ['inbox', 'inbox/done', 'outbox', 'outbox/sent']:
+    if not os.path.exists(folder):
+        os.makedirs(folder)
+
 TOKEN = os.getenv('DISCORD_BOT_TOKEN')
 ALLOWED_USER_ID = os.getenv('ALLOWED_USER_ID')
 
@@ -21,7 +26,6 @@ async def on_message(message):
     if str(message.author.id) != ALLOWED_USER_ID:
         return
     
-    # Save incoming message
     timestamp = int(time.time())
     with open(f'inbox/msg_{timestamp}.md', 'w') as f:
         f.write(f"From: {message.author.name}\nTime: {timestamp}\n\n{message.content}")
@@ -32,27 +36,17 @@ async def on_message(message):
 @bot.command()
 async def status(ctx):
     pending = [f for f in os.listdir('inbox') if f.endswith('.md')]
-    with open('memory.md', 'r') as f:
-        summary = f.read()[:200]
-    await ctx.send(f"Pending items: {len(pending)}\nMemory Summary: {summary}...")
-
-@bot.command()
-async def todo(ctx):
-    if os.path.exists('TODO.md'):
-        with open('TODO.md', 'r') as f:
-            await ctx.send(f"```\n{f.read()}\n```")
-    else:
-        await ctx.send("TODO.md not found.")
+    await ctx.send(f"Systems online. Pending items in inbox: {len(pending)}")
 
 @tasks.loop(seconds=3)
 async def outbox_loop():
+    if not os.path.exists('outbox'): return
     for filename in os.listdir('outbox'):
         if filename.endswith(('.md', '.txt')):
             with open(f'outbox/{filename}', 'r') as f:
                 content = f.read()
-                # Assuming bot has access to a channel object to send
-                # This part requires a channel ID context; implementation pending setup
-                print(f"Would send to Discord: {content}")
+            # Note: This requires a channel ID context to send back to Discord
+            print(f"Would send: {content}")
             shutil.move(f'outbox/{filename}', f'outbox/sent/{filename}')
 
 bot.run(TOKEN)
