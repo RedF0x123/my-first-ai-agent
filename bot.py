@@ -42,25 +42,38 @@ async def status(ctx):
 
 @tasks.loop(seconds=5)
 async def outbox_loop():
-    # Use absolute path to ensure we are always looking in the right place
+    # Define absolute paths
     base_path = os.getcwd()
     outbox_path = os.path.join(base_path, 'outbox')
-    sent_path = os.path.join(base_path, 'outbox/sent')
+    sent_path = os.path.join(outbox_path, 'sent')
 
-    # Ensure directories exist
+    # Ensure directories exist with absolute paths
     if not os.path.exists(outbox_path):
         try:
-            os.makedirs(outbox_path)
-            os.makedirs(sent_path)
-        except:
+            os.makedirs(outbox_path, exist_ok=True)
+            os.makedirs(sent_path, exist_ok=True)
+            # If we just created it, there's nothing to process yet
+            return
+        except Exception as e:
+            print(f"Error creating directories: {e}")
             return
 
-    # Now safely list files
+    # Verify it is actually a directory before listing
+    if not os.path.isdir(outbox_path):
+        print(f"DEBUG: {outbox_path} exists but is not a directory.")
+        return
+
+    # Now safely list and process files
     try:
         files = os.listdir(outbox_path)
         for filename in files:
+            # Skip the 'sent' directory and other subdirectories
+            if filename == 'sent':
+                continue
+                
             if filename.endswith(('.md', '.txt')):
                 file_path = os.path.join(outbox_path, filename)
+                
                 with open(file_path, 'r') as f:
                     content = f.read()
                 
@@ -70,6 +83,6 @@ async def outbox_loop():
                 
                 shutil.move(file_path, os.path.join(sent_path, filename))
     except Exception as e:
-        print(f"Error in loop: {e}")
+        print(f"Error in outbox loop: {e}")
 
 bot.run(TOKEN)
