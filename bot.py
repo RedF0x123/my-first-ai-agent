@@ -41,6 +41,16 @@ async def on_message(message):
     await message.channel.send("Received — processing command, Sir.")
 
 @bot.command()
+async def forcebriefing(ctx):
+    """Manually triggers the morning briefing."""
+    briefing = """--- NEXUS MORNING BRIEFING (TEST) ---
+🌎 Global/Financial: 2027 markets are focusing on AI-driven efficiency.
+🤖 Tech/AI: Agentic workflows are the new standard. Keep building!
+📍 Local (Neckarsulm): January 1st. A quiet start to the year.
+⚡ Skill-Up: Review SKILLS_2027.md and book your first workshop."""
+    await ctx.send(briefing)
+
+@bot.command()
 async def status(ctx):
     await ctx.send("Systems online. The AI brain is active.")
 
