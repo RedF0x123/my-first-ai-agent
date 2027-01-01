@@ -1,42 +1,44 @@
 import discord
-from discord.ext import commands
+from discord.ext import commands, tasks
+from datetime import time, datetime, timezone
 import os
-from google import genai
-
-# Setup Gemini
-client = genai.Client(api_key=os.getenv('GEMINI_API_KEY'))
 
 TOKEN = os.getenv('DISCORD_BOT_TOKEN')
 ALLOWED_USER_ID = os.getenv('ALLOWED_USER_ID')
+CHANNEL_ID = 1585721515217784983
 
 intents = discord.Intents.default()
 intents.message_content = True
 bot = commands.Bot(command_prefix='!', intents=intents)
 
+@tasks.loop(time=time(hour=6, minute=30, tzinfo=timezone.utc)) # 07:30 CET
+async def morning_briefing():
+    channel = bot.get_channel(CHANNEL_ID)
+    if channel:
+        briefing = """--- NEXUS MORNING BRIEFING ---
+🌎 Global/Financial: 2027 markets are focusing on AI-driven efficiency.
+🤖 Tech/AI: Agentic workflows are the new standard. Keep building!
+📍 Local (Neckarsulm): January 1st. A quiet start to the year.
+⚡ Skill-Up: Review SKILLS_2027.md and book your first workshop."""
+        await channel.send(briefing)
+
 @bot.event
 async def on_ready():
     print(f'Logged in as {bot.user}')
+    if not morning_briefing.is_running():
+        morning_briefing.start()
 
 @bot.event
 async def on_message(message):
     if message.author == bot.user or str(message.author.id) != ALLOWED_USER_ID:
         return
     
-    # Process commands first
     if message.content.startswith('!'):
         await bot.process_commands(message)
         return
 
-    # Auto-reply with Gemini
-    try:
-        response = client.models.generate_content(
-            model='gemini-2.0-flash', 
-            contents=message.content,
-        )
-        await message.channel.send(response.text)
-    except Exception as e:
-        await message.channel.send("I'm having trouble connecting to my brain, Sir.")
-        print(f"Gemini error: {e}")
+    # Auto-reply with Gemini (Disabled for stability check)
+    await message.channel.send("Received — processing command, Sir.")
 
 @bot.command()
 async def status(ctx):
@@ -49,5 +51,11 @@ async def todo(ctx):
             await ctx.send(f"```\n{f.read()}\n```")
     else:
         await ctx.send("TODO.md not found.")
+
+@bot.command()
+async def request(ctx, *, message: str):
+    with open('requests.md', 'a') as f:
+        f.write(f"- {message}\n")
+    await ctx.send("Request logged, Sir. I will process it.")
 
 bot.run(TOKEN)
